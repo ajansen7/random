@@ -53,10 +53,22 @@ BTN_COLORS  = ["yellow", "limegreen", "red"];
 function cx(y) = (CASE_W_BOTTOM/2 - CORNER_R) +
                  ((CASE_W_TOP - CASE_W_BOTTOM)/2) * (y - CORNER_R) / (CASE_LEN - 2*CORNER_R);
 
+// The handset. Corners are rounded in plan (radius CORNER_R), but the front and back
+// face edges are 45-degree chamfers instead of round-overs: both shells print face-down,
+// and a round-over leans out almost flat right at the bed, so the first layers droop,
+// curl and get dragged around by the nozzle. A 45-degree chamfer prints cleanly.
+// inset > 0 gives the same shape shrunk (used for the cavity).
+EDGE_CHAMFER = 3.0;
 module body(inset = 0) {
     r = CORNER_R - inset;
-    hull() for (y = [CORNER_R, CASE_LEN - CORNER_R], s = [-1, 1], z = [CORNER_R, CASE_T - CORNER_R])
-        translate([s * cx(y), y, z]) sphere(r = r);
+    c = min(EDGE_CHAMFER, r - 0.01);
+    z0 = inset;  z1 = CASE_T - inset;
+    hull() for (y = [CORNER_R, CASE_LEN - CORNER_R], s = [-1, 1])
+        translate([s * cx(y), y, 0]) {
+            translate([0, 0, z0]) cylinder(r1 = r - c, r2 = r, h = c);
+            translate([0, 0, z0 + c]) cylinder(r = r, h = z1 - z0 - 2 * c);
+            translate([0, 0, z1 - c]) cylinder(r1 = r, r2 = r - c, h = c);
+        }
 }
 
 module rrect(w, h, r) { offset(r = r) square([w - 2*r, h - 2*r], center = true); }
@@ -115,7 +127,6 @@ module front_cutouts() {
     for (b = BUTTONS) translate([b[3], b[4], INNER_FRONT - 1])
         linear_extrude(WALL + 2) btn2d(b[1], b[2], CAP_CLEAR);
     grille_holes();
-    translate([MIC_XY[0], MIC_XY[1], CASE_T - 0.5]) cylinder(d = 7, h = 2);
     for (dx = [-1.6, 0, 1.6]) translate([MIC_XY[0] + dx, MIC_XY[1], INNER_FRONT - 1]) cylinder(d = 1.1, h = WALL + 2, $fn = 12);
     top_btn = max([for (b = BUTTONS) b[4] + b[2]/2]);
     translate([0, (top_btn + SPEAKER_XY[1] - SPEAKER_D/2) / 2, CASE_T - 0.6])
@@ -181,7 +192,8 @@ module back_shell() {
         // insert hole in the shelf for the door screw (insert pressed in from below)
         translate([0, DOOR_SCREW_Y, WALL - 0.02]) cylinder(d = INSERT_D, h = INSERT_L);
         // finger notch so the door can be lifted
-        translate([0, DOOR_Y1 + 0.5, -1]) scale([1, 0.6, 1]) cylinder(d = 10, h = 1.6);
+        // (cut right through the wall: a blind recess here is a bridge 0.6 mm off the bed)
+        translate([0, DOOR_Y1 + 0.5, -1]) scale([1, 0.6, 1]) cylinder(d = 10, h = WALL + 2);
         // USB-C and power switch: both sit just below the split line, so mostly in this shell
         shared_cutouts();
     }
