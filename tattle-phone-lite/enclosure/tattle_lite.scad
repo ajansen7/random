@@ -34,8 +34,9 @@ INSERT_L    = 4.6;         // Other brands: use their recommended hole, depth >=
 SCREW_D     = 2.9;
 SCREW_HEAD_D= 5.4;
 SCREW_CB    = 6.0;         // counterbore depth from the back
-LIP_T       = 0.6;
-LIP_H       = 1.5;
+LIP_T       = 1.2;         // alignment lip: the inner part of the back shell's wall, standing up
+LIP_H       = 2.0;         //   above the split line into a matching groove in the front shell
+LIP_CLR     = 0.2;         // groove clearance around the lip
 USBC_OVERMOLD = [13.5, 8.0];   // pocket for the cable's plastic plug body, cut right up to the
                                 // receptacle so any cable whose plug body fits seats fully
 SLIDE_SLOT  = [7.5, 3.4];  // recessed: push with a fingernail or pen tip (toddler-resistant)
@@ -129,6 +130,8 @@ module front_shell() {
         }
         front_cutouts();
         shared_cutouts();
+        // groove for the back shell's lip
+        intersection() { body(WALL - LIP_T - LIP_CLR); translate([0, 0, SPLIT_Z - 1]) above(0); translate([0, 0, SPLIT_Z + LIP_H + LIP_CLR]) below(0); }
     }
 }
 
@@ -139,7 +142,8 @@ module door2d(grow = 0) {
 
 module lip() {
     difference() {
-        intersection() { difference() { body(WALL); body(WALL + LIP_T); } translate([0, 0, SPLIT_Z - 0.01]) above(0); translate([0, 0, SPLIT_Z + LIP_H]) below(0); }
+        // Inside the wall's thickness (not beside it), so it stands on solid wall when printed.
+        intersection() { difference() { body(WALL - LIP_T); body(WALL); } translate([0, 0, SPLIT_Z - 0.01]) above(0); translate([0, 0, SPLIT_Z + LIP_H]) below(0); }
         translate([USBC_X - 9, -1, 0]) cube([18, 15, 50]);   // clear the USB-C receptacle
     }
 }
@@ -164,7 +168,9 @@ module back_shell() {
             intersection() { difference() { body(); body(WALL); } below(SPLIT_Z); }
             lip();
             intersection() { body(1.0); back_features(); }
-            antenna_nub();
+            // antenna: outside only. Trimmed at the inner wall so no stub hangs inside the
+            // case (it was an unsupportable overhang over the shell floor).
+            difference() { antenna_nub(); body(WALL); }
         }
         for (h = MOUNT_HOLES) translate([h[0], h[1], -1]) {
             cylinder(d = SCREW_D, h = PCB_BACK_Z + 2);
