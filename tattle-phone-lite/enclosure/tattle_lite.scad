@@ -61,7 +61,8 @@ function cx(y) = (CASE_W_BOTTOM/2 - CORNER_R) +
 EDGE_CHAMFER = 3.0;
 module body(inset = 0) {
     r = CORNER_R - inset;
-    c = min(EDGE_CHAMFER, r - 0.01);
+    c = max(min(EDGE_CHAMFER - inset, r - 0.01), 0.01);   // inner surfaces chamfer less, so the
+                                                             // wall stays WALL thick (no inward bulge)
     z0 = inset;  z1 = CASE_T - inset;
     hull() for (y = [CORNER_R, CASE_LEN - CORNER_R], s = [-1, 1])
         translate([s * cx(y), y, 0]) {
