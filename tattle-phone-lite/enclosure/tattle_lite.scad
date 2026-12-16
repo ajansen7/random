@@ -36,14 +36,23 @@ SCREW_HEAD_D= 5.4;
 SCREW_CB    = 6.0;         // counterbore depth from the back
 LIP_T       = 1.2;         // alignment lip: the inner part of the back shell's wall, standing up
 LIP_H       = 2.0;         //   above the split line into a matching groove in the front shell
-LIP_CLR     = 0.2;         // groove clearance around the lip
+LIP_CLR     = 0.1;         // groove clearance around the lip (0.2 felt loose on the first print)
 USBC_OVERMOLD = [13.5, 8.0];   // pocket for the cable's plastic plug body, cut right up to the
                                 // receptacle so any cable whose plug body fits seats fully
 SLIDE_SLOT  = [7.5, 3.4];  // recessed: push with a fingernail or pen tip (toddler-resistant)
 SLIDE_Z     = PCB_BACK_Z - 1.4;
-DOOR_SCREW_Y = DOOR_Y0 + 2.4;          // M2.5 countersunk screw, into an insert in the shelf
-DOOR_TAB    = 4.0;         // hook tab length past the top end of the opening
-DOOR_TAB_T  = 1.2;
+// Battery door, v2 (after the first print): the door is a flat plate that drops into a
+// recess in the back shell and rests on a ledge all the way round; the 3xAA holder lives
+// inside the case on that ledge (not on the door). Top end: a tongue tucks into a slot.
+// Bottom end: one countersunk M2.5 screw into an insert in a boss.
+DOOR_T      = 1.85;        // door plate thickness = recess depth (flush)
+DOOR_FIT    = 0.15;        // recess clearance per side (0.4 let the old door flop around)
+DOOR_SCREW_Y = DOOR_Y0 + 3.0;
+DOOR_TONGUE = [20, 3.0, 1.2];   // width, length past the door's top end, thickness
+BATT_OPENING = [BATT_HOLDER[0] - 3, BATT_HOLDER[1] - 3];   // through-hole: the cells come out
+                                // here; the holder's rim (1.5 mm/side) rests on the ledge
+BATT_FRAME_H = 3.0;        // locating frame around the holder, inside the case
+BATT_FIT    = 0.3;
 FONT        = "Liberation Sans:style=Bold";
 
 INNER_FRONT = INNER_FRONT_Z;
@@ -53,13 +62,20 @@ BTN_COLORS  = ["yellow", "limegreen", "red"];
 function cx(y) = (CASE_W_BOTTOM/2 - CORNER_R) +
                  ((CASE_W_TOP - CASE_W_BOTTOM)/2) * (y - CORNER_R) / (CASE_LEN - 2*CORNER_R);
 
-// The handset. Corners are rounded in plan (radius CORNER_R), but the front and back
-// face edges are 45-degree chamfers instead of round-overs: both shells print face-down,
-// and a round-over leans out almost flat right at the bed, so the first layers droop,
-// curl and get dragged around by the nozzle. A 45-degree chamfer prints cleanly.
-// inset > 0 gives the same shape shrunk (used for the cavity).
-EDGE_CHAMFER = 3.0;
+// The handset: a hull of rounded corners. inset > 0 gives the same shape shrunk (used
+// for the cavity). EDGE_CHAMFER > 0 swaps the front/back face round-overs for 45-degree
+// chamfers (cleaner first layers, since both shells print face-down); 0 = all rounded,
+// which is what the first test print used and printed acceptably.
+EDGE_CHAMFER = 0;
 module body(inset = 0) {
+    if (EDGE_CHAMFER <= 0) body_round(inset); else body_chamfer(inset);
+}
+module body_round(inset = 0) {
+    r = CORNER_R - inset;
+    hull() for (y = [CORNER_R, CASE_LEN - CORNER_R], s = [-1, 1], z = [CORNER_R, CASE_T - CORNER_R])
+        translate([s * cx(y), y, z]) sphere(r = r);
+}
+module body_chamfer(inset = 0) {
     r = CORNER_R - inset;
     c = max(min(EDGE_CHAMFER - inset, r - 0.01), 0.01);   // inner surfaces chamfer less, so the
                                                              // wall stays WALL thick (no inward bulge)
@@ -118,9 +134,11 @@ module front_features() {
         translate([0, 0, -1]) cylinder(d = SPEAKER_D + 0.4, h = 7);
     }
     // mic duct: front holes -> (foam gasket) -> port hole in the PCB
+    // (3 x 1.6 mm holes all open straight into the duct: 1.1 mm holes with blind
+    //  ends printed as spaghetti face-down)
     translate([MIC_XY[0], MIC_XY[1], PCB_FRONT_Z + 0.6]) difference() {
-        cylinder(d = 5, h = CASE_T - PCB_FRONT_Z);
-        translate([0, 0, -1]) cylinder(d = 2.2, h = CASE_T);
+        cylinder(d = 8.8, h = CASE_T - PCB_FRONT_Z);
+        translate([0, 0, -1]) cylinder(d = 7.0, h = CASE_T);
     }
 }
 
@@ -128,7 +146,7 @@ module front_cutouts() {
     for (b = BUTTONS) translate([b[3], b[4], INNER_FRONT - 1])
         linear_extrude(WALL + 2) btn2d(b[1], b[2], CAP_CLEAR);
     grille_holes();
-    for (dx = [-1.6, 0, 1.6]) translate([MIC_XY[0] + dx, MIC_XY[1], INNER_FRONT - 1]) cylinder(d = 1.1, h = WALL + 2, $fn = 12);
+    for (dx = [-2.4, 0, 2.4]) translate([MIC_XY[0] + dx, MIC_XY[1], INNER_FRONT - 1]) cylinder(d = 1.6, h = WALL + 2, $fn = 16);
     top_btn = max([for (b = BUTTONS) b[4] + b[2]/2]);
     translate([0, (top_btn + SPEAKER_XY[1] - SPEAKER_D/2) / 2, CASE_T - 0.6])
         linear_extrude(2) text("TATTLE LINE", size = 4.4, font = FONT, halign = "center", valign = "center");
@@ -162,8 +180,15 @@ module lip() {
 
 module back_features() {
     for (h = MOUNT_HOLES) translate([h[0], h[1], 0]) cylinder(d = 7, h = PCB_BACK_Z);
-    // shelf over the bottom end of the door: stops it going in; the door screw bites here
-    translate([0, DOOR_Y0 + 0.5, WALL - 0.01]) linear_extrude(5) rrect(14, 9, 1.5);
+    // boss for the door screw's insert, on the ledge below the holder
+    translate([0, DOOR_SCREW_Y, WALL - 0.01]) linear_extrude(5) rrect(12, 7, 1.5);
+    // locating frame for the battery holder (it sits on the ledge around the opening;
+    // a strip of foam tape under its rim stops rattles). Gap at the top end for the leads.
+    translate([0, BATT_HOLDER[3], WALL - 0.01]) linear_extrude(BATT_FRAME_H) difference() {
+        rrect(BATT_HOLDER[0] + 2 * BATT_FIT + 2.4, BATT_HOLDER[1] + 2 * BATT_FIT + 2.4, 2);
+        rrect(BATT_HOLDER[0] + 2 * BATT_FIT, BATT_HOLDER[1] + 2 * BATT_FIT, 1);
+        translate([-BATT_HOLDER[0] / 2 + 3, BATT_HOLDER[1] / 2 - 2]) square([10, 6]);
+    }
 }
 
 module antenna_nub() {
@@ -188,46 +213,43 @@ module back_shell() {
             cylinder(d = SCREW_D, h = PCB_BACK_Z + 2);
             cylinder(d = SCREW_HEAD_D, h = SCREW_CB + 1);
         }
-        // battery door opening
-        translate([0, 0, -1]) linear_extrude(WALL + 1.01) door2d(DOOR_CLEAR);
-        // insert hole in the shelf for the door screw (insert pressed in from below)
-        translate([0, DOOR_SCREW_Y, WALL - 0.02]) cylinder(d = INSERT_D, h = INSERT_L);
-        // finger notch so the door can be lifted
-        // (cut right through the wall: a blind recess here is a bridge 0.6 mm off the bed)
-        translate([0, DOOR_Y1 + 0.5, -1]) scale([1, 0.6, 1]) cylinder(d = 10, h = WALL + 2);
+        // battery door: recess the door drops into (it rests on the ledge left below it) ...
+        translate([0, 0, -1]) linear_extrude(1 + DOOR_T) door2d(DOOR_FIT);
+        // ... and the smaller through-opening the cells come out of
+        translate([0, BATT_HOLDER[3], -1]) linear_extrude(WALL + 2) rrect(BATT_OPENING[0], BATT_OPENING[1], 2);
+        // slot for the door's tongue, under the top end of the recess
+        translate([0, DOOR_Y1 + DOOR_FIT + DOOR_TONGUE[1] / 2 - 0.5, -1])
+            linear_extrude(1 + DOOR_TONGUE[2] + 0.2) rrect(DOOR_TONGUE[0] + 0.4, DOOR_TONGUE[1] + 1.0 + 0.3, 1);
+        // door screw: clearance through the ledge, insert pressed in from inside (from the top)
+        translate([0, DOOR_SCREW_Y, -1]) cylinder(d = SCREW_D, h = WALL + 6);
+        translate([0, DOOR_SCREW_Y, WALL + 5 - INSERT_L]) cylinder(d = INSERT_D, h = INSERT_L + 1);
+        // finger notch at the screw end, to lift the door once the screw is out
+        translate([0, DOOR_Y0 - DOOR_FIT, -1]) scale([1, 0.6, 1]) cylinder(d = 10, h = 1 + DOOR_T + 0.3);
         // USB-C and power switch: both sit just below the split line, so mostly in this shell
         shared_cutouts();
     }
 }
 
 // ------------------------------------------------------------ battery door
-// Flush plate in the back. Top end: a hook tab that slides under the back wall.
-// Bottom end: one countersunk M2.5 screw into the shelf. The 3xAA holder is stuck to
-// the inside (double-sided foam tape, or screws through its own holes) inside a rim.
+// Flat plate, flush in the back. Tuck the tongue (top end) into its slot, lower the
+// door into the recess, fit one countersunk M2.5 x 6 screw at the bottom end.
+// Prints flat, outside face down, no supports.
 module door() {
     difference() {
         union() {
             intersection() {   // outer face follows the case back exactly
-                translate([0, 0, 0]) linear_extrude(WALL) door2d();
+                linear_extrude(DOOR_T) door2d();
                 body();
             }
-            // hook tab
-            translate([0, DOOR_Y1 - 1, WALL]) linear_extrude(DOOR_TAB_T)
-                rrect(DOOR_W - 16, 2 * (DOOR_TAB + 1), 1.5);
-            translate([-(DOOR_W - 16)/2, DOOR_Y1 - 2, 0]) cube([DOOR_W - 16, 2, WALL + DOOR_TAB_T]);
-            // holder locating rim
-            translate([0, BATT_HOLDER[3], WALL - 0.01]) linear_extrude(1.5) difference() {
-                rrect(BATT_HOLDER[0] + 0.8 + 2.4, BATT_HOLDER[1] + 0.8 + 2.4, 2);
-                rrect(BATT_HOLDER[0] + 0.8, BATT_HOLDER[1] + 0.8, 1);
-            }
+            // tongue, in the door's own plane (on the bed when printing)
+            translate([0, DOOR_Y1 + DOOR_TONGUE[1] / 2 - 1, 0]) linear_extrude(DOOR_TONGUE[2])
+                rrect(DOOR_TONGUE[0], DOOR_TONGUE[1] + 2, 1);
         }
         // countersunk screw hole
         translate([0, DOOR_SCREW_Y, -0.01]) {
-            cylinder(d = SCREW_D, h = WALL + 2);
+            cylinder(d = SCREW_D, h = DOOR_T + 1);
             cylinder(d1 = 5.6, d2 = SCREW_D, h = 1.4);
         }
-        // wire notch in the rim (holder leads exit at the top end)
-        translate([-BATT_HOLDER[0]/2 + 4, BATT_HOLDER[3] + BATT_HOLDER[1]/2 - 1, WALL]) cube([8, 4, 3]);
     }
 }
 

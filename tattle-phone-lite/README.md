@@ -45,9 +45,18 @@ order file, the mechanical bits and a from-scratch tool list. The case is sized 
 `enclosure/tattle_lite.scad` (open in OpenSCAD, F5). `cd enclosure && make` builds `stl/` and
 `pcb_outline.dxf`; `make renders` makes the pictures in `renders/`.
 
-- **Battery door:** the holder sticks to the inside of the door (foam tape or screws). Undo
-  one screw, lift door + holder out on the leads, swap cells. The far end hooks under the back
-  wall. A screwed door is the norm for toys for under-3s.
+- **Battery door (v2, after the first test print):** the 3xAA holder lives *inside* the case,
+  in a locating frame, resting on a ledge around the opening (a strip of foam tape under its rim
+  stops rattles; the board above stops it lifting). The door is a flat plate that drops into a
+  recess and rests on that ledge all the way round: tuck its tongue into the slot at the top end,
+  lower it, fit one M2.5 x 6 countersunk screw at the bottom end. Undo the screw, lift the door
+  by the finger notch, swap cells. A screwed door is the norm for toys for under-3s.
+- **Printing:** front shell face-down, back shell back-down, door outside-down. The back shell
+  needs **build-plate supports inside the door recess** (the ledge the door rests on) and under
+  the antenna nub; nothing else needs supports. The door prints flat with no supports.
+- **Fits** (tuned after the first print): door-to-recess 0.15 mm/side, shell lip-to-groove
+  0.1 mm/side. If your printer runs tight or loose, change `DOOR_FIT` / `LIP_CLR` in
+  `enclosure/tattle_lite.scad` and re-run `make`.
 - **Power switch** is recessed in the right side: a fingernail or pen tip moves it, a toddler
   mostly can't.
 - **Buttons:** print the caps in translucent filament in each colour. A flange under the
