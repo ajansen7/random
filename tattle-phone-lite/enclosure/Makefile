@@ -3,7 +3,7 @@
 #   make renders    -> renders/*.png
 OPENSCAD ?= $(shell command -v openscad || echo /Applications/OpenSCAD-2021.01.app/Contents/MacOS/OpenSCAD)
 SCAD     := tattle_lite.scad
-PARTS    := front back door cap_tattle cap_call cap_hangup speaker_cup
+PARTS    := front back door cap_tattle cap_call cap_hangup speaker_cup insert_test
 STLS     := $(PARTS:%=stl/%.stl)
 XVFB     := $(shell command -v xvfb-run >/dev/null && echo xvfb-run -a)
 RENDER    = $(XVFB) "$(OPENSCAD)" --imgsize=1400,1050 --colorscheme=Tomorrow

@@ -17,8 +17,8 @@ he probably owns.
 | What | Qty per phone | Notes |
 |---|---|---|
 | M2.5 heat-set inserts, **CNC Kitchen "M2.5 Standard"** (M2.5 × 4.0) | 5 | The case holes are sized for these (3.7 mm). Other brands: change `INSERT_D` in `enclosure/tattle_lite.scad` |
-| M2.5 × 20 screws (socket or pan head) | 4 | Case: from the back into the front-shell inserts |
-| M2.5 × 6 **countersunk** screw (DIN 7991 / ISO 10642) | 1 | Battery door |
+| M2.5 × 12 screws (socket or pan head) | 4 | Case: from the back into the front-shell inserts |
+| M2.5 × 6–8 **countersunk** screw (DIN 7991 / ISO 10642) | 1 | Battery door |
 | Double-sided foam tape | a strip | Under the battery holder's rim, on the ledge inside the case |
 | Thin foam (2–3 mm) | a scrap | Mic gasket between the board and the front duct |
 | Speaker cloth / thin felt | a scrap | Behind the grille slots |

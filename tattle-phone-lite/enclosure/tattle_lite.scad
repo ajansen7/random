@@ -11,8 +11,10 @@
 //   exploded     parts spread out along z
 //   front        front shell                    (print face-down)
 //   back         back shell                     (print back-down)
-//   door         battery door + holder rim      (print outside-down)
-//   cap_tattle / cap_call / cap_hangup   button caps (print as-is, translucent filament)
+//   door         battery door                   (exported inside-face down: print as-is)
+//   cap_tattle / cap_call / cap_hangup   button caps (exported upside down: print as-is,
+//                                        translucent filament, no supports)
+//   insert_test  six test holes 3.2-3.7 mm for sizing INSERT_D to your heat-set inserts
 //   speaker_cup  sealed back box for the speaker (print as-is)
 //   pcb          2D board outline + holes, for DXF export to KiCad
 
@@ -30,13 +32,20 @@ CAP_FLANGE  = 1.8;         // cap flange overhang under the front wall, per side
 CAP_BOT     = PCB_FRONT_Z + SWITCH_H + 0.05;   // cap rests on the switch stem
 INSERT_D    = 3.7;         // M2.5 heat-set insert hole: CNC Kitchen "M2.5 Standard" (M2.5 x 4.0).
 INSERT_L    = 4.6;         // Other brands: use their recommended hole, depth >= insert + 0.5.
-                           // Screws: 4x M2.5x20 (case, from the back), 1x M2.5x6 countersunk (door)
+                           // Not sure? Print part="insert_test" (holes 3.2-3.7 mm) and use the
+                           // size that grips your inserts.
+SCREW_LEN   = 12;          // case screws, M2.5, from the back; counterbores are sized so this
+SCREW_BITE  = 3.5;         //   length reaches SCREW_BITE into the front-shell inserts
+                           // Door: 1x M2.5 x 6-8 countersunk.
 SCREW_D     = 2.9;
-SCREW_HEAD_D= 5.4;
-SCREW_CB    = 6.0;         // counterbore depth from the back
+SCREW_HEAD_D= 4.6;         // M2.5 socket/pan head (4.5-5.0); seats on the counterbore's cone
+SCREW_SEAT_Z = PCB_FRONT_Z + SCREW_BITE - SCREW_LEN;   // where the screw head sits
+SCREW_CB_D  = 5.8;         // counterbore for the head (room for a driver too). Its top is a
+                           // 45-degree cone (prints without support); the head seats on the
+                           // cone where it is SCREW_HEAD_D wide, at SCREW_SEAT_Z.
 LIP_T       = 1.2;         // alignment lip: the inner part of the back shell's wall, standing up
 LIP_H       = 2.0;         //   above the split line into a matching groove in the front shell
-LIP_CLR     = 0.1;         // groove clearance around the lip (0.2 felt loose on the first print)
+LIP_CLR     = 0.05;        // groove clearance around the lip (0.2, then 0.1, still felt loose)
 USBC_OVERMOLD = [13.5, 8.0];   // pocket for the cable's plastic plug body, cut right up to the
                                 // receptacle so any cable whose plug body fits seats fully
 SLIDE_SLOT  = [7.5, 3.4];  // recessed: push with a fingernail or pen tip (toddler-resistant)
@@ -48,7 +57,12 @@ SLIDE_Z     = PCB_BACK_Z - 1.4;
 DOOR_T      = 1.85;        // door plate thickness = recess depth (flush)
 DOOR_FIT    = 0.15;        // recess clearance per side (0.4 let the old door flop around)
 DOOR_SCREW_Y = DOOR_Y0 + 3.0;
-DOOR_TONGUE = [20, 3.0, 1.2];   // width, length past the door's top end, thickness
+DOOR_TONGUE = [30, 3.5, 1.05];  // width, length past the door's top end, thickness. It sits
+                                // flush with the door's INSIDE face and hooks under the case's
+                                // outer skin at the top end: put that end in first, at an angle,
+                                // swing the door down like a hinge, then fit the screw.
+DOOR_SKIN   = DOOR_T - DOOR_TONGUE[2] - 0.1;   // case skin left outside the tongue slot
+CUP_FIT     = 0.05;        // speaker cup over its ring: diametral clearance (~press fit)
 BATT_OPENING = [BATT_HOLDER[0] - 3, BATT_HOLDER[1] - 3];   // through-hole: the cells come out
                                 // here; the holder's rim (1.5 mm/side) rests on the ledge
 BATT_FRAME_H = 3.0;        // locating frame around the holder, inside the case
@@ -179,7 +193,10 @@ module lip() {
 }
 
 module back_features() {
-    for (h = MOUNT_HOLES) translate([h[0], h[1], 0]) cylinder(d = 7, h = PCB_BACK_Z);
+    for (h = MOUNT_HOLES) translate([h[0], h[1], 0]) {
+        cylinder(d = 7, h = PCB_BACK_Z);
+        cylinder(d = SCREW_CB_D + 3.2, h = SCREW_SEAT_Z + 2.5);   // walls around the counterbore
+    }
     // boss for the door screw's insert, on the ledge below the holder
     translate([0, DOOR_SCREW_Y, WALL - 0.01]) linear_extrude(5) rrect(12, 7, 1.5);
     // locating frame for the battery holder (it sits on the ledge around the opening;
@@ -211,15 +228,17 @@ module back_shell() {
         }
         for (h = MOUNT_HOLES) translate([h[0], h[1], -1]) {
             cylinder(d = SCREW_D, h = PCB_BACK_Z + 2);
-            cylinder(d = SCREW_HEAD_D, h = SCREW_CB + 1);
+            cylinder(d = SCREW_CB_D, h = SCREW_SEAT_Z + 1 - (SCREW_CB_D - SCREW_HEAD_D) / 2);
+            translate([0, 0, SCREW_SEAT_Z + 1 - (SCREW_CB_D - SCREW_HEAD_D) / 2])
+                cylinder(d1 = SCREW_CB_D, d2 = SCREW_D, h = (SCREW_CB_D - SCREW_D) / 2);
         }
         // battery door: recess the door drops into (it rests on the ledge left below it) ...
         translate([0, 0, -1]) linear_extrude(1 + DOOR_T) door2d(DOOR_FIT);
         // ... and the smaller through-opening the cells come out of
         translate([0, BATT_HOLDER[3], -1]) linear_extrude(WALL + 2) rrect(BATT_OPENING[0], BATT_OPENING[1], 2);
-        // slot for the door's tongue, under the top end of the recess
-        translate([0, DOOR_Y1 + DOOR_FIT + DOOR_TONGUE[1] / 2 - 0.5, -1])
-            linear_extrude(1 + DOOR_TONGUE[2] + 0.2) rrect(DOOR_TONGUE[0] + 0.4, DOOR_TONGUE[1] + 1.0 + 0.3, 1);
+        // slot for the door's tongue: under the case's outer skin, past the top end of the recess
+        translate([0, DOOR_Y1 + (DOOR_TONGUE[1] + 0.4) / 2 - 0.5, DOOR_SKIN])
+            linear_extrude(DOOR_T - DOOR_SKIN + 0.15) rrect(DOOR_TONGUE[0] + 0.6, DOOR_TONGUE[1] + 0.4 + 1.0, 1);
         // door screw: clearance through the ledge, insert pressed in from inside (from the top)
         translate([0, DOOR_SCREW_Y, -1]) cylinder(d = SCREW_D, h = WALL + 6);
         translate([0, DOOR_SCREW_Y, WALL + 5 - INSERT_L]) cylinder(d = INSERT_D, h = INSERT_L + 1);
@@ -231,9 +250,9 @@ module back_shell() {
 }
 
 // ------------------------------------------------------------ battery door
-// Flat plate, flush in the back. Tuck the tongue (top end) into its slot, lower the
-// door into the recess, fit one countersunk M2.5 x 6 screw at the bottom end.
-// Prints flat, outside face down, no supports.
+// Flat plate, flush in the back. Hook the tongue (top end) under the case's skin, swing
+// the door down into the recess, fit one countersunk M2.5 x 6-8 screw at the bottom end.
+// Prints inside-face down (tongue on the bed), no supports.
 module door() {
     difference() {
         union() {
@@ -241,9 +260,9 @@ module door() {
                 linear_extrude(DOOR_T) door2d();
                 body();
             }
-            // tongue, in the door's own plane (on the bed when printing)
-            translate([0, DOOR_Y1 + DOOR_TONGUE[1] / 2 - 1, 0]) linear_extrude(DOOR_TONGUE[2])
-                rrect(DOOR_TONGUE[0], DOOR_TONGUE[1] + 2, 1);
+            // tongue, flush with the inside face (the door prints inside-face down)
+            translate([0, DOOR_Y1 + DOOR_TONGUE[1] / 2 - 1, DOOR_T - DOOR_TONGUE[2]])
+                linear_extrude(DOOR_TONGUE[2]) rrect(DOOR_TONGUE[0], DOOR_TONGUE[1] + 2, 1);
         }
         // countersunk screw hole
         translate([0, DOOR_SCREW_Y, -0.01]) {
@@ -281,6 +300,12 @@ module cap(b) {
     translate([b[3], b[4], CAP_BOT]) cylinder(d = 5, h = top - CAP_BOT - 2.0);
 }
 
+// Caps print upside down (top face on the bed): the hollow underside then faces up, so
+// nothing needs support; only the 1.8 mm flange overhangs, which prints fine.
+module cap_print(b) {
+    translate([0, 0, CASE_T + CAP_PROUD]) rotate([180, 0, 0]) translate([-b[3], -b[4], 0]) cap(b);
+}
+
 module handset2d(rot) {
     rotate(rot) {
         hull() { translate([-5, 0]) circle(d = 3.4); translate([5, 0]) circle(d = 3.4); }
@@ -293,9 +318,25 @@ module speaker_cup() {
     ring_od = SPEAKER_D + 0.4 + 3.2;
     h = 10;
     translate([SPEAKER_XY[0], SPEAKER_XY[1], INNER_FRONT - 4 + 3 - h]) difference() {
-        cylinder(d = ring_od + 0.3 + 3.2, h = h);
-        translate([0, 0, 1.6]) cylinder(d = ring_od + 0.3, h = h);
+        cylinder(d = ring_od + CUP_FIT + 3.2, h = h);
+        translate([0, 0, 1.6]) cylinder(d = ring_od + CUP_FIT, h = h);
         translate([0, -ring_od/2 + 2, 4]) rotate([90, 0, 0]) cylinder(d = 3, h = 10);  // wire hole
+    }
+}
+
+// ------------------------------------------------------------ insert test block
+// Six posts like the case's, holes 3.2 ... 3.7 mm (labelled 32 ... 37). Press an insert into
+// each; set INSERT_D to the one that goes in cleanly and grips.
+module insert_test() {
+    ds = [3.2, 3.3, 3.4, 3.5, 3.6, 3.7];
+    difference() {
+        union() {
+            translate([-2, -6, 0]) cube([len(ds) * 9 + 4, 18, 2]);
+            for (i = [0 : len(ds) - 1]) translate([i * 9 + 4.5, 0, 0]) cylinder(d = 6.5, h = INSERT_L + 2);
+        }
+        for (i = [0 : len(ds) - 1]) translate([i * 9 + 4.5, 0, 2]) cylinder(d = ds[i], h = INSERT_L + 1);
+        for (i = [0 : len(ds) - 1]) translate([i * 9 + 4.5, 7, 1.4]) linear_extrude(1)
+            text(str(round(ds[i] * 10)), size = 3.2, font = FONT, halign = "center", valign = "center");
     }
 }
 
@@ -369,13 +410,15 @@ if (part == "assembly") {
 } else if (part == "back") {
     back_shell();
 } else if (part == "door") {
-    door();
+    if (print_orient) translate([0, 0, DOOR_T]) rotate([180, 0, 0]) door(); else door();
+} else if (part == "insert_test") {
+    insert_test();
 } else if (part == "cap_tattle") {
-    translate(print_orient ? [-btn("TATTLE")[3], -btn("TATTLE")[4], -CAP_BOT] : [0, 0, 0]) cap(btn("TATTLE"));
+    if (print_orient) cap_print(btn("TATTLE")); else cap(btn("TATTLE"));
 } else if (part == "cap_call") {
-    translate(print_orient ? [-btn("CALL")[3], -btn("CALL")[4], -CAP_BOT] : [0, 0, 0]) cap(btn("CALL"));
+    if (print_orient) cap_print(btn("CALL")); else cap(btn("CALL"));
 } else if (part == "cap_hangup") {
-    translate(print_orient ? [-btn("HANG UP")[3], -btn("HANG UP")[4], -CAP_BOT] : [0, 0, 0]) cap(btn("HANG UP"));
+    if (print_orient) cap_print(btn("HANG UP")); else cap(btn("HANG UP"));
 } else if (part == "speaker_cup") {
     if (print_orient) translate([0, 0, -(INNER_FRONT - 4 + 3 - 10)]) speaker_cup(); else speaker_cup();
 } else if (part == "pcb") {
