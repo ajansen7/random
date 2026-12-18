@@ -45,20 +45,22 @@ order file, the mechanical bits and a from-scratch tool list. The case is sized 
 `enclosure/tattle_lite.scad` (open in OpenSCAD, F5). `cd enclosure && make` builds `stl/` and
 `pcb_outline.dxf`; `make renders` makes the pictures in `renders/`.
 
-- **Battery door (v3, after two test prints):** the 3xAA holder lives *inside* the case, in a
-  locating frame, resting on a ledge around the opening (a strip of foam tape under its rim stops
-  rattles; the board above stops it lifting). The door is a flat plate that drops into a recess and
-  rests on that ledge all the way round. Its far end has a tongue on the inside face that hooks
-  *under* the case's outer skin: put that end in first, at an angle, swing the door down like a
-  hinge, then fit one M2.5 x 6-8 countersunk screw at the near end. Undo the screw, lift the door
-  by the finger notch, swap cells. A screwed door is the norm for toys for under-3s.
+- **Battery door (v4):** the 3xAA holder lives *inside* the case, in a locating frame, resting on
+  a ledge around the opening (a strip of foam tape under its rim stops rattles; the board above
+  stops it lifting). The door is a flat plate that drops into a recess and rests on that ledge.
+  Its far end has a small L-shaped hook: a riser that comes up through the opening just past the
+  holder, with a flap that reaches over the inside edge of the case
+  ([cut-away](enclosure/renders/door_hook_section.png)). Put that end in first, at an angle, slide
+  it toward the far end so the flap goes over the edge, swing the door down, fit one M2.5 x 6-8
+  countersunk screw at the near end. No slot in the case. With the door closed, the riser also
+  stops the holder at that end. A screwed door is the norm for toys for under-3s.
 - **Screws:** case **4x M2.5 x 12** (socket or pan head) from the back; the counterbores are deep
   enough that 12 mm reaches 3.5 mm into the inserts. Different length? Change `SCREW_LEN`.
 - **Heat-set inserts:** holes are 3.7 mm (`INSERT_D`, sized for CNC Kitchen M2.5 Standard). If yours
   go in loose or too hard, print `stl/insert_test.stl` (holes 3.2-3.7 mm, labelled 32-37), find the
   one that grips, set `INSERT_D` to it and re-run `make`.
 - **Printing:** every STL is exported the right way up; don't re-orient. Front shell face-down,
-  back shell back-down, door inside-face down, caps upside down (top on the bed). Only the back
+  back shell back-down, door outside-face down, caps upside down (top on the bed). Only the back
   shell needs supports: **build-plate supports inside the door recess** and under the antenna nub.
   Caps, door, speaker cup and front shell print with supports off.
 - **Fits** (tuned after two prints): door-to-recess 0.15 mm/side, shell lip-to-groove 0.05 mm/side,

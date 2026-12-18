@@ -11,7 +11,7 @@
 //   exploded     parts spread out along z
 //   front        front shell                    (print face-down)
 //   back         back shell                     (print back-down)
-//   door         battery door                   (exported inside-face down: print as-is)
+//   door         battery door                   (print outside-face down, as exported)
 //   cap_tattle / cap_call / cap_hangup   button caps (exported upside down: print as-is,
 //                                        translucent filament, no supports)
 //   insert_test  six test holes 3.2-3.7 mm for sizing INSERT_D to your heat-set inserts
@@ -57,14 +57,23 @@ SLIDE_Z     = PCB_BACK_Z - 1.4;
 DOOR_T      = 1.85;        // door plate thickness = recess depth (flush)
 DOOR_FIT    = 0.15;        // recess clearance per side (0.4 let the old door flop around)
 DOOR_SCREW_Y = DOOR_Y0 + 3.0;
-DOOR_TONGUE = [30, 3.5, 1.05];  // width, length past the door's top end, thickness. It sits
-                                // flush with the door's INSIDE face and hooks under the case's
-                                // outer skin at the top end: put that end in first, at an angle,
-                                // swing the door down like a hinge, then fit the screw.
-DOOR_SKIN   = DOOR_T - DOOR_TONGUE[2] - 0.1;   // case skin left outside the tongue slot
+// Far end of the door: an L-shaped hook. A riser comes up through the opening just past the
+// battery holder; a flap on top reaches over the inside of the case past the opening's edge.
+// Put that end in first, at an angle, slide it up, swing the door down, fit the screw.
+// The flap's underside is 45 degrees (prints without support); it clears the inside edge
+// of the opening by HOOK_CLR.
+DOOR_LEDGE_FAR = 1.8;      // ledge left under the door's far end
+OPEN_FAR    = DOOR_Y1 - DOOR_LEDGE_FAR;   // far edge of the through-opening
+HOOK_W      = 24;
+HOOK_T      = 1.8;         // riser thickness
+HOOK_GAP    = 0.6;         // riser to the opening's far edge
+HOOK_TOP    = WALL + 2.6;  // top of the flap (inside the case)
+HOOK_CLR    = 0.15;
 CUP_FIT     = 0.05;        // speaker cup over its ring: diametral clearance (~press fit)
-BATT_OPENING = [BATT_HOLDER[0] - 3, BATT_HOLDER[1] - 3];   // through-hole: the cells come out
-                                // here; the holder's rim (1.5 mm/side) rests on the ledge
+BATT_OPENING_W = BATT_HOLDER[0] - 3;   // through-hole: the cells come out here; the holder's
+OPEN_NEAR   = BATT_HOLDER[3] - BATT_HOLDER[1] / 2 + 1.5;   // rim rests on the ledge on three
+                                // sides; at the far end the opening runs on to make room for
+                                // the door's hook
 BATT_FRAME_H = 3.0;        // locating frame around the holder, inside the case
 BATT_FIT    = 0.3;
 FONT        = "Liberation Sans:style=Bold";
@@ -201,10 +210,11 @@ module back_features() {
     translate([0, DOOR_SCREW_Y, WALL - 0.01]) linear_extrude(5) rrect(12, 7, 1.5);
     // locating frame for the battery holder (it sits on the ledge around the opening;
     // a strip of foam tape under its rim stops rattles). Gap at the top end for the leads.
+    // Three sides only: at the far end the door's hook riser stops the holder.
     translate([0, BATT_HOLDER[3], WALL - 0.01]) linear_extrude(BATT_FRAME_H) difference() {
         rrect(BATT_HOLDER[0] + 2 * BATT_FIT + 2.4, BATT_HOLDER[1] + 2 * BATT_FIT + 2.4, 2);
         rrect(BATT_HOLDER[0] + 2 * BATT_FIT, BATT_HOLDER[1] + 2 * BATT_FIT, 1);
-        translate([-BATT_HOLDER[0] / 2 + 3, BATT_HOLDER[1] / 2 - 2]) square([10, 6]);
+        translate([-50, BATT_HOLDER[1] / 2 - 1]) square([100, 10]);
     }
 }
 
@@ -235,10 +245,8 @@ module back_shell() {
         // battery door: recess the door drops into (it rests on the ledge left below it) ...
         translate([0, 0, -1]) linear_extrude(1 + DOOR_T) door2d(DOOR_FIT);
         // ... and the smaller through-opening the cells come out of
-        translate([0, BATT_HOLDER[3], -1]) linear_extrude(WALL + 2) rrect(BATT_OPENING[0], BATT_OPENING[1], 2);
-        // slot for the door's tongue: under the case's outer skin, past the top end of the recess
-        translate([0, DOOR_Y1 + (DOOR_TONGUE[1] + 0.4) / 2 - 0.5, DOOR_SKIN])
-            linear_extrude(DOOR_T - DOOR_SKIN + 0.15) rrect(DOOR_TONGUE[0] + 0.6, DOOR_TONGUE[1] + 0.4 + 1.0, 1);
+        translate([0, (OPEN_NEAR + OPEN_FAR) / 2, -1]) linear_extrude(WALL + 2)
+            rrect(BATT_OPENING_W, OPEN_FAR - OPEN_NEAR, 2);
         // door screw: clearance through the ledge, insert pressed in from inside (from the top)
         translate([0, DOOR_SCREW_Y, -1]) cylinder(d = SCREW_D, h = WALL + 6);
         translate([0, DOOR_SCREW_Y, WALL + 5 - INSERT_L]) cylinder(d = INSERT_D, h = INSERT_L + 1);
@@ -250,9 +258,18 @@ module back_shell() {
 }
 
 // ------------------------------------------------------------ battery door
-// Flat plate, flush in the back. Hook the tongue (top end) under the case's skin, swing
-// the door down into the recess, fit one countersunk M2.5 x 6-8 screw at the bottom end.
-// Prints inside-face down (tongue on the bed), no supports.
+module door_hook() {
+    y2 = OPEN_FAR - HOOK_GAP;          // riser's far face
+    y1 = y2 - HOOK_T;
+    zu = WALL + HOOK_CLR - HOOK_GAP;   // flap underside where it leaves the riser (45 deg up)
+    // profile in (y, z), extruded across x
+    rotate([90, 0, 90]) linear_extrude(HOOK_W, center = true) polygon([
+        [y1, DOOR_T - 0.01], [y2, DOOR_T - 0.01], [y2, zu],
+        [y2 + (HOOK_TOP - zu), HOOK_TOP], [y1, HOOK_TOP]]);
+}
+
+// Flat plate, flush in the back, resting on the ledge. Far end: the hook (see door_hook).
+// Near end: one countersunk M2.5 x 6-8 screw. Prints outside-face down, no supports.
 module door() {
     difference() {
         union() {
@@ -260,9 +277,7 @@ module door() {
                 linear_extrude(DOOR_T) door2d();
                 body();
             }
-            // tongue, flush with the inside face (the door prints inside-face down)
-            translate([0, DOOR_Y1 + DOOR_TONGUE[1] / 2 - 1, DOOR_T - DOOR_TONGUE[2]])
-                linear_extrude(DOOR_TONGUE[2]) rrect(DOOR_TONGUE[0], DOOR_TONGUE[1] + 2, 1);
+            door_hook();
         }
         // countersunk screw hole
         translate([0, DOOR_SCREW_Y, -0.01]) {
@@ -410,7 +425,7 @@ if (part == "assembly") {
 } else if (part == "back") {
     back_shell();
 } else if (part == "door") {
-    if (print_orient) translate([0, 0, DOOR_T]) rotate([180, 0, 0]) door(); else door();
+    door();
 } else if (part == "insert_test") {
     insert_test();
 } else if (part == "cap_tattle") {
