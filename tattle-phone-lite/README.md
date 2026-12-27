@@ -104,7 +104,9 @@ Board options: no washing / no conformal coating (MEMS mic).
 **Expected DRC warnings:** "footprint doesn't match library" for the generated/locked
 footprints, and two small silkscreen overlaps.
 
-**Assembling it yourself:** stencil + paste + hotplate for the back (one pass), then the three
+**Assembling it yourself:** see [`hardware/assembly/placement.html`](hardware/assembly/placement.html)
+(open it in a browser) for a part-by-part placement map of the back and a step-by-step reflow guide.
+In short: stencil + paste + hotplate for the back (one pass), then the three
 buttons by hand (clip the leads flush). Hard parts: the mic (no leads, keep paste and air out of
 its port, never wash), the amp (3×3 mm QFN), the ESP32's ground pad, USB-C. Vias inside pads
 (ESP32 ground pad, amp thermal pad) wick a little solder unless the vias are plugged: use a
