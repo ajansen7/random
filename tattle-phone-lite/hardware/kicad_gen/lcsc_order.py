@@ -26,7 +26,9 @@ FAB = os.path.join(HERE, "..", "fab")
 
 # JLC-assembly-only part -> the identical part LCSC's store sells (checked datasheets)
 STORE_EQUIVALENT = {
-    # LinkMems mic: "-DM2" is the bag-packed version; same datasheet (M196 v1.0), pinout, size
+    # LinkMems mic: "-DM2" is NOT a bag-packed bare part. It arrives soldered to a small demo
+    # board (mic + one capacitor + wire pads). It works, but the mic must be desoldered from it
+    # before it can go on our board (hotplate it off). Order the bare part if LCSC has it.
     "C41347997": ("C53446635", "LMD3526B261-OFA03-DM2"),
 }
 
