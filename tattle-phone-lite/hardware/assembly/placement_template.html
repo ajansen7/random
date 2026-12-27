@@ -199,6 +199,7 @@ section{scroll-margin-top:16px}
 <script>
 {
 const B=/*BOARD_DATA*/null;
+if(!B){document.querySelector('.bench').innerHTML='<p style="font-size:18px"><b>This is the template, so it has no board data.</b> Open <code>placement.html</code> in this folder instead. It\'s built from this file by <code>hardware/kicad_gen/make_placement.py</code>.</p>';throw new Error('placement_template.html has no board data: open placement.html');}
 const BAGS=[
 {g:'Chips first',id:'u2',refs:['U2'],nm:'Amp chip MAX98357A',m:'C910544 · 3 × 3 mm QFN',n:'The trickiest part. Find the dot on top of the chip: that corner goes on the dot on the map. Line up the tiny pads on all four sides by eye, then check it from two angles.'},
 {g:'Chips first',id:'u3',refs:['U3'],nm:'3.3 V regulator RT9080-33',m:'C841192 · SOT-23-5',n:'Five legs: three on one side and two on the other, so it only fits one way round. The dot on the map marks pin 1.'},
