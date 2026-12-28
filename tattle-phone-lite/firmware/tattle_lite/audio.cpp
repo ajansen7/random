@@ -17,8 +17,9 @@ static int32_t dc = 0;   // running DC estimate for the mic's high-pass
 
 void begin() {
   // --- Microphone: I2S0 in PDM RX mode. The S3 converts PDM to 16-bit PCM in hardware.
-  // Default down-sampling (x128) gives a 2.048 MHz mic clock at 16 kHz, inside the
-  // LMD3526B261's "standard mode" range (1.3-4.8 MHz).
+  // Down-sampling x16 makes the mic clock 128 x 16 kHz = 2.048 MHz, inside the
+  // LMD3526B261's "standard mode" range (1.3-4.8 MHz). The driver's default (x8) gives
+  // 64 x 16 kHz = 1.024 MHz, below that range: the mic stays asleep and sends nothing.
   // Small DMA rings (3 x 256 samples = 48 ms) on both sides: the echo canceller needs
   // the delay from "written to the speaker" to "heard by the mic" short and steady.
   i2s_chan_config_t rxc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
@@ -27,6 +28,7 @@ void begin() {
   ESP_ERROR_CHECK(i2s_new_channel(&rxc, nullptr, &micChan));
   i2s_pdm_rx_config_t rx = {};
   rx.clk_cfg = I2S_PDM_RX_CLK_DEFAULT_CONFIG(RATE);
+  rx.clk_cfg.dn_sample_mode = I2S_PDM_DSR_16S;   // 2.048 MHz mic clock (see above)
   rx.slot_cfg = I2S_PDM_RX_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
 #ifdef MIC_RIGHT_SLOT
   rx.slot_cfg.slot_mask = I2S_PDM_SLOT_RIGHT;   // if a build ever reads silence, try this
