@@ -34,6 +34,14 @@ A collection of various scripts, experiments, and miscellaneous code.
   - `firmware/tattle_phone/`: Record/upload firmware.
   - `cloud/drive_upload.gs`: Drive upload receiver with email notification.
 
+### ⛷️ Ski Call (`ski-call/`)
+- **Purpose**: On-demand call on where to ski for the day: Winter Park, Eldora or Copper.
+- **Key Tools**: Node, Playwright, Claude Code skill (`/ski`).
+- **Contents**:
+  - `collect.js`: Pulls resort reports, NWS forecasts, SNOTEL snowpack and CAIC avalanche danger into `facts.json`.
+  - `call.json`: The written recommendation (rewritten on each run).
+  - `index.html`: The page that shows both.
+
 ## Setup
 
 ### Python Dependencies

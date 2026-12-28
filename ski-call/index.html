@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ski call</title>
+<meta name="claude:search" content="A one-page call on where to ski for a single day: Winter Park, Eldora or Copper. It opens with a recommendation and a field of black diamonds showing which steep runs are open, then a side-by-side comparison, an hourly plan, terrain opening hints, the next storm and avalanche danger. A button asks Claude to search for changes. Also a snow report, ski conditions dashboard or powder day planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16120f);--ink:light-dark(#17120f,#f6efe9);--dim:light-dark(#645a53,#b5a79c);--line:light-dark(#ddd4cd,#3d342e);--glow:#ff8d72;--on:#17120f;--hot:light-dark(#c2321a,#ff8d72);--blue:light-dark(#1d5fd0,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1160px;margin-inline:auto}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:900;margin-block:10px 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin-block:0 18px;text-wrap:balance}
+h3{font-size:18px;line-height:1.25;font-weight:800;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}small{font-size:14px;color:var(--dim)}
+header{background:var(--glow);color:var(--on)}header p{font-size:18px}header .meta{font-size:15px;font-weight:600;margin:0}
+#old{background:var(--on);color:#fff;padding:10px 14px;margin-bottom:14px;font-weight:600}
+.field{display:grid;gap:16px;margin-top:26px}
+.field>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 20px;align-items:start}
+.field b{display:block;font-size:20px;font-weight:900;line-height:1.1}.field span{font-size:14px}
+.d{display:flex;flex-wrap:wrap;gap:7px 8px;padding-top:4px}
+.d i{width:13px;height:13px;transform:rotate(45deg);border:1.5px solid rgb(23 18 15/.42)}.d i.o{background:var(--on);border-color:var(--on)}
+.d u{display:flex;gap:5px;text-decoration:none}
+.flip{background:var(--on);color:#fff}.flip p{font-size:17px;margin:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.three strong{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:900;color:var(--hot)}.three em{display:block;font-style:normal;font-weight:600;margin:4px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}thead th{font-size:19px;font-weight:900;border:0}tbody th{font-weight:400;color:var(--dim)}td.w{font-weight:800}
+.day{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+ol{list-style:none;margin:0;padding:0}ol li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}ol b{font-weight:900;font-size:18px;color:var(--hot)}
+.hrs{display:flex;gap:4px;align-items:flex-end;margin-bottom:6px}.hrs div{flex:1;text-align:center;font-size:13px;line-height:1.35}.hrs s{display:block;background:var(--glow);text-decoration:none;color:var(--on);font-weight:800;font-size:14px;padding-top:4px}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.runs p{font-size:15px;margin-bottom:8px}
+.snow{display:grid;gap:8px;margin-top:18px}.snow div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}.snow s{display:block;text-decoration:none;background:var(--blue);color:light-dark(#fff,#10131a);font-weight:800;font-size:14px;padding:5px 8px;white-space:nowrap}
+.dark{background:var(--on);color:#f6efe9}.dark small,.dark li{color:#cdbfb4}.dark ul{padding-left:18px;margin:0 0 12px;font-size:15px}
+button{font:800 17px/1 Overpass,Arial,sans-serif;min-height:48px;padding:0 22px;border:0;background:var(--glow);color:var(--on);cursor:pointer}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#ans{margin-top:16px}#ans li{margin-bottom:6px}
+@media(max-width:720px){.three,.day,.runs{grid-template-columns:minmax(0,1fr);gap:22px}.field>div{grid-template-columns:minmax(0,1fr)}table{font-size:14px}thead th{font-size:16px}th,td{padding-right:8px}}
+</style></head><body>
+<header><div id="old" hidden></div><p class="meta" id="meta">Loading the latest report…</p><h1 id="h1">Ski call</h1><p id="why"></p><div class="field" id="field"></div></header>
+<section class="flip"><h2 id="ft"></h2><p id="fx"></p></section>
+<section><div class="three" id="reasons"></div></section>
+<section><h2>Side by side</h2><table id="cmp"></table><small>Bold marks the best of the three. Weather is the forecast near mid-mountain; summits are colder and windier. Drive times assume empty roads.</small></section>
+<section><div class="day"><div><h2>How I'd run the day</h2><ol id="plan"></ol></div><div><h2 id="hh"></h2><div class="hrs" id="hrs"></div><small>°F, then feels like, then gusts in mph</small><div id="expect" style="margin-top:22px"></div></div></div></section>
+<section><h2>Every steep run that's open</h2><div class="runs" id="runs"></div></section>
+<section><h2>What's about to open</h2><div class="three" id="hints" style="gap:24px 28px"></div></section>
+<section><h2 id="nt"></h2><p id="nx"></p><div class="snow" id="snow"></div><small id="snowcap"></small></section>
+<section><h2>Outside the ropes</h2><p id="avy"></p><p><a href="https://avalanche.state.co.us/">Read the full CAIC forecast</a></p></section>
+<footer class="dark"><h2>Has anything changed?</h2>
+<div id="ask" hidden><p>Claude can search the web for news since this report was pulled. It is a quick check: search results can lag by a day and won't list single runs.</p><button id="go">Check for changes</button><div id="ans" aria-live="polite"></div></div>
+<p id="full" style="margin-top:16px">For a full new report, open a Claude Code session on this project and type <strong>/ski</strong>, with a date if it isn't for tomorrow.</p>
+<h3 style="margin-top:26px">What I couldn't confirm</h3><ul id="unk"></ul><h3>Sources</h3><ul id="src"></ul></footer>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),T=(i,s)=>$(i).textContent=s??'';
+const link=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${E(u)}">${E(t)}</a>`:E(t);
+const day=(s,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(new Date(s+'T12:00:00Z'));
+const denver=o=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',...o});
+const nice=s=>String(s).replace(/\b\w+/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase());
+const show=(f,c)=>{
+ const R=f.resorts,P=R.find(r=>r.id===c.pick)||R[0],n=(r,k)=>r.by?.[k]?.open||0,tot=(r,k)=>r.by?.[k]?.total||0,steep=r=>n(r,'black')+n(r,'double');
+ T('meta',day(f.skiDate,{weekday:'long',month:'long',day:'numeric'})+'. Pulled '+new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date(f.generatedAt))+'.');
+ if(denver({}).format(new Date())>f.skiDate||c.skiDate!==f.skiDate){$('old').hidden=false;T('old',c.skiDate!==f.skiDate?'The numbers below are newer than the written call. Run /ski to match them up.':'This call was for '+day(f.skiDate,{weekday:'long',month:'long',day:'numeric'})+'. Conditions have moved on.')}
+ T('h1',c.headline);T('why',c.why);T('ft',c.flip.title);T('fx',c.flip.text);T('nt',c.next.title);T('nx',c.next.text);T('avy',c.avy);
+ const dia=(k,o)=>`<i class="${o?'o':''}"></i>`.repeat(k);
+ $('field').innerHTML=R.filter(r=>r.by).map(r=>{const s=n(r,'black'),d=n(r,'double'),two=(k,o)=>`<u>${dia(2,o)}</u>`.repeat(k);
+  return `<div><p style="margin:0"><b>${E(r.name)}</b><span>${s+d} of ${tot(r,'black')+tot(r,'double')} blacks open${n(r,'blueblack')?`, plus ${n(r,'blueblack')} of ${tot(r,'blueblack')} blue-blacks`:''}</span></p><div class="d" aria-hidden="true">${two(d,1)+dia(s,1)+dia(tot(r,'black')-s,0)+two(tot(r,'double')-d,0)}</div></div>`}).join('');
+ $('reasons').innerHTML=c.reasons.map(x=>`<div><strong>${E(x.big)}</strong><em>${E(x.label)}</em>${E(x.text)}</div>`).join('');
+ const at=(r,h,k)=>r.nws?.hours.find(x=>x.h===h)?.[k],pc=o=>o&&o.open/o.total,best=(v,hi)=>{const a=v.filter(x=>x!=null&&!isNaN(x)),m=hi?Math.max(...a):Math.min(...a);return v.map(x=>a.length>1&&x===m)};
+ const rows=[['Runs open',r=>r.runs&&`${r.runs.open} of ${r.runs.total}`,r=>r.runs?.open,1],['Acres open',r=>r.ots?.acres.open&&r.ots.acres.open.toLocaleString(),r=>r.ots?.acres.open,1],['Lifts',r=>r.lifts&&`${r.lifts.open} of ${r.lifts.total}`,r=>pc(r.lifts),1],
+  ['Base',r=>r.snow?.base&&r.snow.base+' in',r=>r.snow?.base,1],['Last 7 days',r=>(r.snow?.d7??r.ots?.last7)+' in',r=>r.snow?.d7??r.ots?.last7,1],['Season so far',r=>r.snow?.season+' in',r=>r.snow?.season,1],['Snowpack vs normal',r=>r.snotel&&r.snotel.pct+'%',r=>r.snotel?.pct,1],
+  ['Feels like at 9am',r=>at(r,9,'chill')+'°F',r=>at(r,9,'chill'),1],['Gusts at 9am',r=>at(r,9,'gust')+' mph',r=>at(r,9,'gust'),0],['Drive from Denver',r=>r.drive.Denver[0]+' min',r=>r.drive.Denver[0],0],['Drive from Boulder',r=>r.drive.Boulder[0]+' min',r=>r.drive.Boulder[0],0]];
+ $('cmp').innerHTML='<thead><tr><th></th>'+R.map(r=>`<th>${E(r.name)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(([l,s,v,hi])=>{const b=best(R.map(v),hi);return `<tr><th>${l}</th>`+R.map((r,i)=>{const x=s(r);return `<td class="${b[i]?'w':''}">${!x||/undefined|null/.test(x)?'No data':E(x)}</td>`}).join('')+'</tr>'}).join('')+'</tbody>';
+ $('plan').innerHTML=c.plan.map(p=>`<li><b>${E(p.when)}</b><span>${E(p.what)}</span></li>`).join('');
+ T('hh',`The weather at ${P.name}`);const H=P.nws?.hours||[],mx=Math.max(...H.map(h=>h.temp),1),mn=Math.min(...H.map(h=>h.temp),0);
+ $('hrs').innerHTML=H.map(h=>`<div><s style="height:${32+80*(h.temp-mn)/(mx-mn||1)}px">${h.temp}</s>${h.chill}<br>${h.gust}<br><strong>${(h.h+11)%12+1}${h.h<12?'a':'p'}</strong></div>`).join('');
+ $('expect').innerHTML=c.expect.map(x=>`<h3>${E(x.title)}</h3><p>${E(x.text)}</p>`).join('');
+ $('runs').innerHTML=R.map(r=>{const g={};for(const t of r.steepOpen||[])(g[t.area]??=[]).push(E(t.name)+(/upper|lower/i.test(t.note)?` (${E(t.note.toLowerCase())})`:'')+(t.level==='double'?' ◆◆':t.level==='blueblack'?'':' ◆')+(t.groomed?', groomed':t.bumps?', bumps':t.glade?', trees':''));
+  return `<div><h3>${E(r.name)}</h3>${Object.entries(g).map(([a,l])=>`<p><strong>${E(nice(a))}:</strong> ${l.join('; ')}</p>`).join('')||'<p>None reported.</p>'}</div>`}).join('');
+ $('hints').innerHTML=c.hints.map(h=>`<div><h3>${E(h.resort)}</h3>${E(h.text)} ${link(h.url,'Source')}</div>`).join('');
+ const wk=R.map(r=>[r.name,(r.nws?.snow||[]).filter(s=>s.d>=f.skiDate)]),sum=a=>a.reduce((t,s)=>t+s.in,0),top=Math.max(...wk.map(w=>sum(w[1])),1),last=wk[0][1].at(-1)?.d;
+ $('snow').innerHTML=wk.map(([m,s])=>{const t=sum(s),q=s.filter(x=>x.in>=.5).map(x=>`${x.in.toFixed(0)} in ${day(x.d,{weekday:'short'})}`).join(', ');return `<div><span>${E(m)}</span><s style="width:${Math.max(34,100*t/top)}%">${q||'No snow'}</s></div>`}).join('');
+ T('snowcap',last?`National Weather Service snowfall forecast through ${day(last,{weekday:'long',month:'long',day:'numeric'})}. Totals this far out move around a lot.`:'');
+ $('unk').innerHTML=[...c.unknowns,...f.problems.map(p=>'Source failed: '+p)].map(x=>`<li>${E(x)}</li>`).join('');
+ const issued=t=>t?new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(t)):'';
+ $('src').innerHTML=[...R.map(r=>link(r.url,r.name+' report')+(r.reportTime?', '+E(r.reportTime):'')),link('https://www.onthesnow.com/colorado/skireport','OnTheSnow')+', acres and skier comments',link('https://www.weather.gov/bou/','National Weather Service')+', issued '+E(issued(P.nws?.issued)),link('https://avalanche.state.co.us/','CAIC')+', issued '+E(issued(P.avy?.issued)),link('https://opensnow.com/dailysnow/colorado','OpenSnow Colorado')+', '+E((f.notes.opensnow?.posted||'').replace('Posted','posted')),link('https://www.nrcs.usda.gov/wps/portal/wcc/home/','USDA SNOTEL')+', '+E(P.snotel?.date||''),...c.sources.map(s=>link(s.url,s.name))].map(x=>`<li>${x}</li>`).join('');
+ return {f,c,R};
+};
+const wire=async({f,c,R})=>{
+ const sample=await window.claude?.use?.('sample');if(!sample)return;const lim=await sample.limits().catch(()=>null);if(!lim?.webSearch)return;
+ $('ask').hidden=false;
+ $('go').onclick=async()=>{const b=$('go'),out=$('ans');b.disabled=true;out.textContent='Searching. This can take a minute or two.';
+  try{const a=await sample.json(`Search the web for ski conditions news at Winter Park, Eldora and Copper Mountain, Colorado, newer than ${f.generatedAt}: new snow, wind holds or lift closures, terrain openings, forecast changes, and closures on I-70 or US 40. The skier is an expert who wants steep terrain on ${f.skiDate}. Now: ${new Date().toISOString()}.
+Report as pulled: ${JSON.stringify(R.map(r=>({resort:r.name,runs:r.runs,lifts:r.lifts,blacks:r.by?.black,doubles:r.by?.double,base:r.snow?.base,nwsSnow:r.nws?.snow})))}
+The call: ${c.headline} ${c.why}
+List only changes you found in a dated source newer than the report. Never guess. Reply with only JSON: {"holds":"yes"|"no"|"unclear","summary":"one or two plain sentences","changes":[{"resort":"","what":"","date":"","url":"https://..."}]}`,{webSearch:true,cache:{gcTime:6e5}});
+   out.innerHTML=`<p><strong>${a.holds==='yes'?'The call still holds.':a.holds==='no'?'The call may have changed.':'Not clear from the search.'}</strong> ${E(a.summary)}</p><ul>${(Array.isArray(a.changes)?a.changes:[]).map(x=>`<li>${E(x.resort)}: ${E(x.what)} ${x.date?'('+E(x.date)+') ':''}${link(x.url,'Source')}</li>`).join('')}</ul>`}
+  catch(e){out.textContent={not_granted:'Claude needs your permission to search. Reload the page to be asked again.',rate_limited:'You have hit a usage limit. Try again later.',invalid_json:'The answer came back garbled. Try again.'}[e.code]||'The search did not finish. Try again.'}
+  finally{b.disabled=false}};
+};
+const load=n=>fetch(n,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(n);return r.json()});
+Promise.all([load('facts.json'),load('call.json')]).then(([f,c])=>wire(show(f,c))).catch(e=>{T('meta','The report could not be loaded. Reload the page, or run /ski again.');console.error(e)});
+}
+</script></body></html>

@@ -1,0 +1,51 @@
+{
+ "skiDate": "2026-12-28",
+ "pick": "wp",
+ "headline": "Ski Winter Park on Monday. Copper, if you can stand I-70.",
+ "why": "It is a thin, early season and nothing fresh is coming before the weekend, so the day turns on how much steep terrain is open. Eldora has one black run open and it is groomed. Winter Park has 6 blacks and 12 blue-blacks, about half of them bumps, plus the calmer forecast.",
+ "flip": {
+  "title": "The case for stretching to Copper",
+  "text": "Copper has 42 black and double-black runs open against Winter Park's 6, including four double blacks and four gladed runs. Only part of its back bowls is open, and the snowpack there is the thinnest of the three. With no traffic it is the same drive from Denver as Winter Park, about 100 minutes. The real cost is the tunnel in a holiday week. Check COtrip when you wake up: if I-70 is clear, go to Copper."
+ },
+ "reasons": [
+  { "big": "18 vs 1", "label": "steep runs open, Winter Park vs Eldora, counting blue-blacks", "text": "Eldora's own report says no trees or glades are open yet. Its Indian Peaks lift is closed too." },
+  { "big": "13 vs 32 mph", "label": "gusts at 9am, Winter Park vs Eldora", "text": "Eldora put the whole mountain on a wind hold on Christmas Eve. Monday's gusts there ease to about 20 mph by early afternoon." },
+  { "big": "13 vs 6 in", "label": "snow in the last 7 days, Winter Park vs Eldora", "text": "Most of it fell early last week. Only about an inch landed on Sunday, so expect packed powder and firm bumps, not fresh snow." }
+ ],
+ "plan": [
+  { "when": "6:45", "what": "Leave Denver. The drive is about 100 minutes with empty roads, and this is a holiday week. From Boulder, leave by 6:25." },
+  { "when": "9:00", "what": "Lifts open. It feels like 8°F and the snow will be hard, so warm up on groomed Cheshire Cat, Hughes and Lower Hughes. A skier called Cheshire Cat very icy last week." },
+  { "when": "10:30", "what": "Move to Mary Jane as the bumps start to soften. Lap upper Drunken Frenchman, upper Gandy Dancer, Roundhouse Face and Columbine Lower." },
+  { "when": "1:00", "what": "Warmest part of the day, 28°F and sunny. Outrigger, Retta's Run and Engeldive on the Winter Park side, or Chuck Wagon and lower Wild Spur at Vasquez Ridge." },
+  { "when": "3:00", "what": "Leave now to get ahead of the I-70 crowd, or stay to the 4:00 close and eat before you drive." }
+ ],
+ "expect": [
+  { "title": "Not the big-mountain day you miss", "text": "The Cirque, Eagle Wind and all of Parsenn Bowl show zero runs open. Every double black at Winter Park is closed. This is a bump-legs day." },
+  { "title": "Rock skis", "text": "The base is 25 inches, and the nearest snowpack station on Berthoud Pass sits at 78% of normal. A skier wrote on Dec 20 that coverage was not what the open-run count suggested." },
+  { "title": "Your pass works", "text": "Ikon Base has a Dec 26 to 30 blackout at some resorts. Winter Park, Eldora, Copper and A-Basin are not among them." }
+ ],
+ "hints": [
+  { "resort": "Winter Park", "text": "Terrain is opening fast: 33 runs on Dec 16, 81 now. A site banner says more of Mary Jane and Vasquez Ridge opens this week, but the banner has no date.", "url": "https://www.winterparkresort.com/the-mountain/mountain-report" },
+  { "resort": "Winter Park", "text": "Sleeper and the road through Parsenn Bowl show as groomed but closed. My read: the bowl is being prepared. No date has been announced.", "url": "https://www.winterparkresort.com/the-mountain/mountain-report" },
+  { "resort": "Winter Park", "text": "The daily lift blog said the Iron Horse lift closed for the day at 11:42am on Sunday, with no reason given. Look here before you leave.", "url": "https://blog.winterparkresort.com/lift-updates/" },
+  { "resort": "Eldora", "text": "Muleshoe, a black run on the Corona side, is groomed but closed, so it looks like the next steep run to open.", "url": "https://www.eldora.com/the-mountain/current-conditions/trail-lift-status/" },
+  { "resort": "Copper", "text": "Copper Bowl, Resolution and the Alpine lift opened recently. The Sunday report points to guided first openings, announced on Copper's Terrain Updates channel on Instagram.", "url": "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-weather-report" }
+ ],
+ "next": {
+  "title": "The day to steal is Sunday, January 3",
+  "text": "Monday to Friday look dry and sunny. OpenSnow says all of Colorado's mountains could have powder on Sunday the 3rd, and the Weather Service has snow at all three resorts on both weekend days. If you can only get one day off soon, that one looks better than this one."
+ },
+ "avy": "If Berthoud Pass is tempting: CAIC has Winter Park, Berthoud and Copper at considerable above treeline, after another large natural avalanche on Sunday. The problem is a persistent slab on wind-drifted slopes facing north through southeast. Below treeline is rated low.",
+ "unknowns": [
+  "Which 4 of Winter Park's 24 lifts are closed. The report shows every lift as closed at night.",
+  "Monday's traffic, and Winter Park's parking rules for the holiday week.",
+  "A-Basin was left out: 18 of 147 runs open."
+ ],
+ "sources": [
+  { "name": "Ikon Pass access list, 26/27 Base", "url": "https://www.ikonpass.com/en/shop-passes/ikon-base-pass" },
+  { "name": "SnowBrains on Mary Jane's opening, Dec 16", "url": "https://snowbrains.com/mary-jane-opening-winter-park-2026-27/" },
+  { "name": "SnowBrains week ahead, Dec 27", "url": "https://snowbrains.com/snowbrains-forecast-the-week-ahead-in-western-north-america-several-feet-for-the-sierra-midweek" },
+  { "name": "Eldora on X, Dec 24 wind hold", "url": "https://x.com/eldoramtnresort" },
+  { "name": "COtrip road conditions", "url": "https://maps.cotrip.org/" }
+ ]
+}
