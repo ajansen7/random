@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="820" fill="#ffffff"/>
+  <text x="40" y="58" font-size="34" font-weight="700" fill="#111">Mic pinout check on the demo board</text>
+  <text x="40" y="94" font-size="19" fill="#444">Mic and capacitor removed. Hold it like this: "3526B" reading normally, ring below the four small pads.</text>
+
+  <!-- demo board -->
+  <g transform="translate(70,130)">
+    <rect x="0" y="0" width="330" height="560" rx="14" fill="#3a2414"/>
+    <!-- four mic pads -->
+    <rect x="62"  y="52"  width="62" height="48" rx="6" fill="#d9b45a" stroke="#111" stroke-width="2"/>
+    <rect x="152" y="52"  width="62" height="48" rx="6" fill="#ff2f86" stroke="#111" stroke-width="3"/>
+    <rect x="62"  y="118" width="62" height="48" rx="6" fill="#d9b45a" stroke="#111" stroke-width="2"/>
+    <rect x="152" y="118" width="62" height="48" rx="6" fill="#d9b45a" stroke="#111" stroke-width="2"/>
+    <text x="93"  y="84"  font-size="20" font-weight="700" text-anchor="middle" fill="#111">1</text>
+    <text x="183" y="84"  font-size="20" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+    <text x="93"  y="150" font-size="20" font-weight="700" text-anchor="middle" fill="#111">3</text>
+    <text x="183" y="150" font-size="20" font-weight="700" text-anchor="middle" fill="#111">4</text>
+    <!-- ring -->
+    <circle cx="138" cy="245" r="52" fill="none" stroke="#2fa0ff" stroke-width="22"/>
+    <circle cx="138" cy="245" r="14" fill="#111"/>
+    <text x="138" y="330" font-size="18" text-anchor="middle" fill="#cfe3d7">ring (GND)</text>
+    <!-- capacitor pads -->
+    <rect x="244" y="88"  width="58" height="50" rx="6" fill="#d9b45a" stroke="#111" stroke-width="2"/>
+    <rect x="244" y="170" width="58" height="50" rx="6" fill="#d9b45a" stroke="#111" stroke-width="2"/>
+    <text x="273" y="120" font-size="20" font-weight="700" text-anchor="middle" fill="#111">A</text>
+    <text x="273" y="202" font-size="20" font-weight="700" text-anchor="middle" fill="#111">B</text>
+    <text x="273" y="76"  font-size="15" text-anchor="middle" fill="#cfe3d7">cap pads</text>
+    <!-- label + wire pads -->
+    <text x="165" y="395" font-size="38" font-weight="700" text-anchor="middle" fill="#f1e6d0">3526B</text>
+    <rect x="80"  y="425" width="56" height="52" rx="4" fill="#c9a24c"/>
+    <rect x="200" y="420" width="56" height="52" rx="4" fill="#c9a24c"/>
+    <rect x="40"  y="495" width="56" height="52" rx="4" fill="#c9a24c"/>
+    <rect x="138" y="495" width="56" height="52" rx="4" fill="#c9a24c"/>
+    <rect x="236" y="495" width="56" height="52" rx="4" fill="#c9a24c"/>
+    <text x="165" y="590" font-size="16" text-anchor="middle" fill="#666">wire pads (not used for this test)</text>
+  </g>
+
+  <!-- steps -->
+  <g font-size="21" fill="#111">
+    <text x="470" y="160" font-size="25" font-weight="700">Meter on the beep setting</text>
+
+    <text x="470" y="215" font-weight="700">Step 1: find the capacitor's GND pad</text>
+    <text x="470" y="247">One probe on the <tspan fill="#1b7fd1" font-weight="700">ring</tspan>. Touch cap pad <tspan font-weight="700">A</tspan>, then <tspan font-weight="700">B</tspan>.</text>
+    <text x="470" y="279">The one that beeps is GND. The <tspan font-weight="700">other</tspan> one is 3.3 V.</text>
+    <text x="470" y="311" fill="#555" font-size="18">(Expect B to beep, so A is 3.3 V.)</text>
+
+    <text x="470" y="370" font-weight="700">Step 2: find which mic pad is 3.3 V</text>
+    <text x="470" y="402">One probe on the 3.3 V cap pad from step 1.</text>
+    <text x="470" y="434">Touch small pads <tspan font-weight="700">1, 2, 3, 4</tspan> in turn. Note which beeps.</text>
+
+    <text x="470" y="495" font-weight="700">What it means</text>
+    <rect x="470" y="510" width="680" height="56" rx="8" fill="#ffe3ef"/>
+    <text x="490" y="546"><tspan fill="#c3195f" font-weight="700">Pad 2 beeps:</tspan> our footprint is right. Reflow or swap the mic.</text>
+    <rect x="470" y="576" width="680" height="56" rx="8" fill="#f3f6f4"/>
+    <text x="490" y="612"><tspan font-weight="700">Pad 1 beeps:</tspan> our footprint is mirrored. Use the demo-board fallback.</text>
+    <rect x="470" y="642" width="680" height="56" rx="8" fill="#f3f6f4"/>
+    <text x="490" y="678"><tspan font-weight="700">Pad 3 or 4, or none:</tspan> send me which, and a photo.</text>
+  </g>
+  <text x="40" y="790" font-size="16" fill="#666">Pink pad = where our board design expects the mic's 3.3 V pin. Pads drawn as seen in your photo of the demo board.</text>
+</svg>
