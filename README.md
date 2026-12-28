@@ -39,8 +39,8 @@ A collection of various scripts, experiments, and miscellaneous code.
 - **Key Tools**: Node, Playwright, Claude Code skill (`/ski`).
 - **Contents**:
   - `collect.js`: Pulls resort reports, NWS forecasts, SNOTEL snowpack and CAIC avalanche danger into `facts.json`.
-  - `call.json`: The written recommendation (rewritten on each run).
-  - `index.html`: The page that shows both.
+  - `call.json`: The picks for an easy, steep or powder day, plus your times (rewritten on each run).
+  - `index.html`: The charts. An overview, then terrain, weather, next storm and numbers.
 
 ## Setup
 

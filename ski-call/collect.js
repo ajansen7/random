@@ -35,8 +35,7 @@ const num = (s, re) => { const m = s.match(re); return m ? +m[1].replace(/,/g, '
 const tally = trails => {
   const by = {}; for (const t of trails) { const k = by[t.level] ||= { open: 0, total: 0 }; k.total++; if (t.open) k.open++; }
   return { runs: { open: trails.filter(t => t.open).length, total: trails.length }, by,
-    steepOpen: trails.filter(t => t.open && /black|double/.test(t.level)).map(({ name, area, level, groomed, bumps, glade, note }) => ({ name, area, level, groomed, bumps, glade, note })),
-    groomedButClosed: trails.filter(t => !t.open && t.groomed).map(({ name, area, level }) => ({ name, area, level })),
+    trails: trails.map(({ name, area, level, open, groomed, bumps, glade, note }) => ({ name, area, level, open, groomed, bumps, glade, note })),
     areas: Object.entries(trails.reduce((a, t) => { const k = a[t.area] ||= [0, 0]; k[1]++; if (t.open) k[0]++; return a; }, {})).map(([name, [open, total]]) => ({ name, open, total })) };
 };
 
@@ -122,6 +121,12 @@ async function caic() {
   const own = { wp, eldora: eld, copper: cop };
   const resorts = RESORTS.map((r, i) => ({ id: r.id, name: r.name, url: r.url, drive: r.drive, ...own[r.id], ots: rest[i * 2], nws: rest[i * 2 + 1], snotel: sn?.[r.snotel[0]] && { station: r.snotel[1], ...sn[r.snotel[0]] }, avy: av?.[r.id] }));
   fs.writeFileSync(path.join(__dirname, 'facts.json'), JSON.stringify({ generatedAt: now.toISOString(), skiDate, resorts, notes: { opensnow: os, wpBlog: blog }, problems }, null, 1));
-  for (const r of resorts) console.log(`${r.name}: runs ${r.runs?.open}/${r.runs?.total}, lifts ${r.lifts?.open}/${r.lifts?.total}, black ${JSON.stringify(r.by)}, snow ${JSON.stringify(r.snow)}, acres ${JSON.stringify(r.ots?.acres)}, SWE ${r.snotel?.pct}%, avy ${r.avy?.above}/${r.avy?.near}/${r.avy?.below}, NWS hours ${r.nws?.hours.length}`);
+  for (const r of resorts) {
+    const T = r.trails || [], steep = T.filter(t => t.open && /black|double/.test(t.level)), next = T.filter(t => !t.open && t.groomed);
+    console.log(`\n${r.name}: runs ${r.runs?.open}/${r.runs?.total}, groomed ${T.filter(t => t.open && t.groomed).length}, lifts ${r.lifts?.open}/${r.lifts?.total}, acres ${r.ots?.acres.open}/${r.ots?.acres.total}, base ${r.snow?.base}, snowpack ${r.snotel?.pct}%, avalanche ${r.avy?.above}/${r.avy?.near}/${r.avy?.below}`);
+    console.log(`  gusts ${r.nws?.hours.map(h => h.gust)}, feels like ${r.nws?.hours.map(h => h.chill)} (8am to 4pm)`);
+    console.log(`  steep open (${steep.length}): ${steep.map(t => t.name + (t.level === 'double' ? ' **' : '')).join(', ')}`);
+    console.log(`  groomed but closed: ${next.map(t => `${t.name} (${t.level})`).join(', ') || 'none'}`);
+  }
   console.log(problems.length ? 'PROBLEMS\n' + problems.join('\n') : 'All sources answered.');
 })();
