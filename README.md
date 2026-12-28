@@ -35,12 +35,12 @@ A collection of various scripts, experiments, and miscellaneous code.
   - `cloud/drive_upload.gs`: Drive upload receiver with email notification.
 
 ### ⛷️ Ski Call (`ski-call/`)
-- **Purpose**: On-demand call on where to ski for the day: Winter Park, Eldora or Copper.
+- **Purpose**: On-demand call on where to ski for the day: Eldora, Winter Park, Copper, A-Basin or a backcountry tour.
 - **Key Tools**: Node, Playwright, Claude Code skill (`/ski`).
 - **Contents**:
-  - `collect.js`: Pulls resort reports, NWS forecasts, SNOTEL snowpack and CAIC avalanche danger into `facts.json`.
-  - `call.json`: The picks for an easy, steep or powder day, plus your times (rewritten on each run).
-  - `index.html`: The charts. An overview, then terrain, weather, next storm and numbers.
+  - `collect.js`: Pulls resort reports, NWS forecasts, SNOTEL snowpack, CAIC avalanche danger and field reports, and Ikon Base access into `facts.json`.
+  - `call.json`: The pick for your times and kind of day, with a line on each place (rewritten on each run).
+  - `index.html`: The charts. An overview with a tab for each place, then terrain, weather, snow, backcountry and numbers.
 
 ## Setup
 

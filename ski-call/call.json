@@ -1,25 +1,36 @@
 {
  "skiDate": "2026-12-28",
- "plan": { "leave": "09:00", "home": "16:30", "mood": "easy" },
- "moods": {
-  "easy": { "pick": "eldora", "headline": "Eldora. Easy laps, no I-70.", "line": "It's low tide everywhere, so take the shortest drive and the most time on snow.", "flip": "Before you leave, check Eldora for wind holds and a full lot. If either is bad, go to Winter Park." },
-  "steep": { "pick": "wp", "headline": "Winter Park, for the bumps.", "line": "Six blacks and 12 blue-blacks are open. Eldora has one black, and it's groomed.", "flip": "I-70 slow on the way up? It will be worse coming home. Go to Eldora." },
-  "powder": { "pick": "wp", "headline": "No powder until the weekend.", "line": "Saturday and Sunday are the days to save for, and Winter Park has the biggest forecast.", "flip": "A forecast six days out moves a lot. Check again on Thursday." }
+ "plan": { "from": "Boulder", "leave": "09:00", "home": "16:30", "day": "Easy laps" },
+ "pick": "eldora",
+ "headline": "Eldora. Easy laps, no I-70.",
+ "line": "It's low tide everywhere, so take the shortest drive and the most time on snow.",
+ "flip": "Before you leave, check Eldora for wind holds and a full lot. If either is bad, go to Winter Park.",
+ "cards": {
+  "eldora": "Shortest drive, windiest morning. One black open.",
+  "wp": "Best snowpack of the four, with bumps open. Nearly three times the drive.",
+  "copper": "Most terrain by far, 42 blacks and doubles open. Long drive.",
+  "abasin": "Coldest of the four, and no blacks open yet. Save it.",
+  "tour": "Indian Peaks: 13 inches on the ground and a persistent slab up high. Not yet."
  },
+ "tour": { "go": false, "zone": "indianpeaks", "headline": "Skip the tour. Ride the lifts.", "line": "University Camp has 13 inches on the ground, 43% of normal. Four reports this week had people triggering slides, all farther south or west." },
  "openings": [
   { "resort": "eldora", "text": "Muleshoe would be the second black. Three of the others are on Challenge Mountain.", "url": "https://www.eldora.com/the-mountain/current-conditions/trail-lift-status/" },
   { "resort": "wp", "text": "33 runs on Dec 16, 81 now. The road through Parsenn Bowl is groomed.", "url": "https://www.winterparkresort.com/the-mountain/mountain-report" },
-  { "resort": "copper", "text": "Copper Bowl and the Resolution lift just opened. Most of the bowls is still closed.", "url": "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-weather-report" }
+  { "resort": "copper", "text": "Copper Bowl and the Resolution lift just opened. Most of the bowls is still closed.", "url": "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-weather-report" },
+  { "resort": "abasin", "text": "The Pali lift opened Dec 24. Al's blog expected Slalom Slope on and off, and maybe Powder Keg.", "url": "https://www.arapahoebasin.com/als-blog/" }
  ],
  "unknowns": [
-  "Monday's traffic. Set the I-70 delay on the overview to test it.",
-  "Which 4 of Winter Park's 24 lifts are closed.",
+  "Monday's traffic. Winter Park, Copper and A-Basin all depend on I-70.",
   "Whether Eldora's lot is full by 9:45. The RTD NB bus from downtown Boulder stops at the lifts.",
+  "When A-Basin's runs on hold will open. A skier heard East Wall is close, but nothing official says so.",
+  "What the Indian Peaks snow is doing. Nobody sent CAIC a report from there this week.",
   "Winter Park's holiday parking rules. Eldora had not started charging solo drivers as of Sunday."
  ],
  "sources": [
   { "name": "Winter Park daily lift blog", "url": "https://blog.winterparkresort.com/lift-updates/" },
-  { "name": "Ikon Base access list: no blackout at these three", "url": "https://www.ikonpass.com/en/shop-passes/ikon-base-pass" },
+  { "name": "A-Basin: Al's blog", "url": "https://www.arapahoebasin.com/als-blog/" },
+  { "name": "A-Basin: Ikon Base is unlimited, no blackouts", "url": "https://www.arapahoebasin.com/pass-benefits-26-27/" },
+  { "name": "A-Basin parking: reservations on weekends from Jan 16", "url": "https://www.arapahoebasin.com/parking/" },
   { "name": "SnowBrains, Winter Park run count on Dec 16", "url": "https://snowbrains.com/mary-jane-opening-winter-park-2026-27/" },
   { "name": "Eldora on X, Christmas Eve wind hold", "url": "https://x.com/eldoramtnresort" },
   { "name": "Eldora parking and the NB bus", "url": "https://www.eldora.com/the-mountain/mountain-info/getting-to-eldora/" },
