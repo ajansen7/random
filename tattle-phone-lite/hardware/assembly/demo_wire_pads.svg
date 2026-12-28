@@ -46,7 +46,7 @@
       <text x="470" y="644">W2 = ____________</text><text x="800" y="644">W5 = ____________</text>
       <text x="470" y="684">W3 = ____________</text>
     </g>
-    <text x="470" y="740" font-size="18" fill="#555">If L/R has no wire pad, it may be tied to GND or 3.3 V on the board: check pad 3 against the ring and pad A.</text>
+    <text x="470" y="740" font-size="18" fill="#555">If no wire pad beeps to pad 3, L/R may be tied to GND</text><text x="470" y="766" font-size="18" fill="#555">or 3.3 V on the board: check pad 3 against the ring and pad A.</text>
   </g>
   <text x="40" y="830" font-size="16" fill="#666">Pad numbers are labels for this test, not the mic's pin numbers. Layout as in your photo of the demo board.</text>
 </svg>
